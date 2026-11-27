@@ -1,0 +1,10 @@
+spring:
+  thymeleaf.cache: false
+almox:
+  security.jwt-secret: segredo-de-teste-com-mais-de-trinta-e-dois-caracteres
+  outbox.poll-ms: 3600000          # os testes chamam o dispatcher à mão
+  reservations.expire-poll-ms: 3600000
+logging.level:
+  org.flywaydb: WARN
+  org.hibernate: WARN
+  io.zonky: WARN

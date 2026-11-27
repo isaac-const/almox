@@ -1,0 +1,5 @@
+# Perfil de demonstração: dados de exemplo (distribuidora fictícia) e segredo fixo. NÃO use em produção.
+almox:
+  demo.enabled: true
+  security.jwt-secret: demo-secret-demo-secret-demo-secret-0123456789
+spring.thymeleaf.cache: false

@@ -1,0 +1,40 @@
+spring:
+  application.name: almox
+  datasource:
+    url: ${ALMOX_DB_URL:jdbc:postgresql://localhost:5432/almox}
+    username: ${ALMOX_DB_USER:almox}
+    password: ${ALMOX_DB_PASSWORD:almox}
+    hikari.maximum-pool-size: 20
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate      # o esquema é só do Flyway
+    properties.hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    default-property-inclusion: non_null
+    deserialization.fail-on-unknown-properties: true
+  thymeleaf.cache: true
+
+server:
+  error.include-message: never
+  shutdown: graceful
+
+management:
+  endpoints.web.exposure.include: health,info,prometheus
+  endpoint.health.probes.enabled: true
+  metrics.tags.application: almox
+
+springdoc:
+  swagger-ui.path: /swagger-ui.html
+  api-docs.path: /v3/api-docs
+
+almox:
+  timezone: America/Fortaleza
+  security:
+    jwt-secret: ${ALMOX_JWT_SECRET:}        # obrigatório: 32+ caracteres
+    token-ttl-minutes: 60
+  outbox.poll-ms: 5000
+  reservations.expire-poll-ms: 30000
+  demo:
+    enabled: false
