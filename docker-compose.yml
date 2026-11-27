@@ -1,0 +1,22 @@
+# ALMOX_JWT_SECRET=<32+ caracteres> docker compose up --build
+# Para dados de demonstração: SPRING_PROFILES_ACTIVE=demo docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: almox, POSTGRES_PASSWORD: almox, POSTGRES_DB: almox }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U almox"], interval: 5s, retries: 10 }
+
+  app:
+    build: .
+    environment:
+      ALMOX_DB_URL: jdbc:postgresql://db:5432/almox
+      ALMOX_DB_USER: almox
+      ALMOX_DB_PASSWORD: almox
+      ALMOX_JWT_SECRET: ${ALMOX_JWT_SECRET:?defina ALMOX_JWT_SECRET (32+ caracteres)}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+    ports: ["8080:8080"]
+    depends_on: { db: { condition: service_healthy } }
+
+volumes:
+  pgdata:
