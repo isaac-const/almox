@@ -1,0 +1,43 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout :: head('Produtos')}"></head>
+<body>
+<div class="shell">
+  <aside th:replace="~{layout :: side('products')}"></aside>
+  <main class="content">
+    <div th:replace="~{layout :: flash}"></div>
+    <div class="head"><div><h1>Produtos</h1><p>Catálogo e regras de reposição</p></div></div>
+    <section class="card" style="margin-bottom:14px" th:if="${canAdmin}">
+      <h2>Novo produto</h2>
+      <div class="pad"><form class="form" method="post" th:action="@{/produtos}">
+        <label>SKU<input name="sku" required maxlength="40" class="mono"></label>
+        <label>Nome<input name="name" required maxlength="160"></label>
+        <label>Categoria<input name="category" required maxlength="60"></label>
+        <label>Unidade<select name="unit"><option th:each="u : ${units}" th:value="${u.name()}" th:text="${u.name()} + ' · ' + ${u.label()}"></option></select></label>
+        <label>Custo unitário (R$)<input name="unitCost" type="number" step="0.01" min="0" value="0"></label>
+        <label>Ponto de reposição<input name="reorderPoint" type="number" step="0.001" min="0" value="0"></label>
+        <label>Qtd. de compra sugerida<input name="reorderQuantity" type="number" step="0.001" min="0" value="0"></label>
+        <label class="check"><input type="checkbox" name="tracksLots" value="true">Controla lote e validade</label>
+        <div class="actions"><button class="btn primary" type="submit">Cadastrar</button></div>
+      </form></div>
+    </section>
+    <form class="filters" method="get" th:action="@{/produtos}">
+      <input type="search" name="q" th:value="${q}" placeholder="Buscar por nome ou SKU" aria-label="Buscar" data-autosubmit>
+    </form>
+    <section class="card"><div class="tablewrap"><table>
+      <thead><tr><th>Produto</th><th class="hide-m">Categoria</th><th>Un.</th><th class="num">Custo</th><th class="num">Reposição</th><th>Lote</th></tr></thead>
+      <tbody>
+        <tr th:each="p : ${items}">
+          <td class="name"><a th:href="@{/estoque/{id}(id=${p.id})}" th:text="${p.name}">Produto</a><span class="sub mono" th:text="${p.sku}">SKU</span></td>
+          <td class="hide-m" th:text="${p.category}">Cat</td><td th:text="${p.unit.name()}">UN</td>
+          <td class="num" th:text="${@fmt.money(p.unitCostCents)}">R$</td>
+          <td class="num"><span th:text="${@fmt.qty(p.reorderPoint)}">0</span><span class="sub" th:if="${p.reorderQuantity.signum() > 0}" th:text="'comprar ' + ${@fmt.qty(p.reorderQuantity)}">comprar</span></td>
+          <td><span class="chip info" th:if="${p.tracksLots}">lote</span></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(items)}"><td colspan="6" class="empty">Nenhum produto.</td></tr>
+      </tbody></table></div></section>
+  </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

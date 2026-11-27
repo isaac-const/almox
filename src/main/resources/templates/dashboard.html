@@ -1,0 +1,82 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout :: head('Painel')}"></head>
+<body>
+<div class="shell">
+  <aside th:replace="~{layout :: side('dashboard')}"></aside>
+  <main class="content">
+    <div th:replace="~{layout :: flash}"></div>
+    <div class="head"><div><h1>Painel</h1><p>Visão geral do estoque agora</p></div>
+      <a class="btn dark" th:href="@{/compras}" th:if="${kpis.lowStock() > 0 and canOperate}" th:text="'Ver reposição (' + ${kpis.lowStock()} + ')'">Ver reposição</a></div>
+
+    <section class="kpis">
+      <article class="kpi"><span>Produtos ativos</span><b th:text="${kpis.activeProducts()}">0</b><small>no catálogo</small></article>
+      <article class="kpi hl"><span>Valor em estoque</span><b th:text="${@fmt.moneyCompact(kpis.totalValueCents())}">R$ 0</b><small>a preço de custo</small></article>
+      <article class="kpi warn"><span>Abaixo do mínimo</span><b th:text="${kpis.lowStock()}">0</b><small>pedem reposição</small></article>
+      <article class="kpi bad"><span>Zerados</span><b th:text="${kpis.outOfStock()}">0</b><small>sem saldo</small></article>
+      <article class="kpi warn"><span>Lotes vencendo</span><b th:text="${kpis.expiringLots()}">0</b><small>em até 30 dias</small></article>
+      <article class="kpi"><span>Movimentos hoje</span><b th:text="${kpis.movementsToday()}">0</b><small>no livro</small></article>
+    </section>
+
+    <div class="grid g2">
+      <section class="card">
+        <h2>Entradas e saídas · últimos 14 dias</h2>
+        <div class="chart" role="img" aria-label="Gráfico de entradas e saídas por dia">
+          <div class="col" th:each="b : ${bars}" th:title="${b.label} + ': entrou ' + ${@fmt.qty(b.in)} + ', saiu ' + ${@fmt.qty(b.out)}">
+            <div class="pair"><i class="in" th:style="'height:' + ${b.inPct} + '%'"></i><i class="out" th:style="'height:' + ${b.outPct} + '%'"></i></div>
+            <small th:text="${b.label}">01/01</small>
+          </div>
+        </div>
+        <div class="legend"><span><i style="background:#16a34a"></i>Entradas</span><span><i style="background:#d97706"></i>Saídas</span></div>
+      </section>
+      <section class="card">
+        <h2>Valor por categoria</h2>
+        <div style="padding:8px 0 12px">
+          <div th:each="c : ${valuation.byCategory()}">
+            <div class="cat"><span th:text="${c.category()}">Cat</span><b th:text="${@fmt.moneyCompact(c.valueCents())}">R$ 0</b>
+              <div class="bar"><i th:style="'width:' + ${c.valueCents() * 100 / maxCat} + '%'"></i></div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid g2" style="margin-top:14px">
+      <section class="card">
+        <h2>Precisam de reposição <a class="btn sm" th:href="@{/estoque(status='baixo')}">ver todos</a></h2>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Produto</th><th class="num">Disponível</th><th class="num">Mínimo</th><th class="num hide-m">Sugestão de compra</th></tr></thead>
+            <tbody>
+              <tr th:each="i : ${low}">
+                <td class="name"><a th:href="@{/estoque/{id}(id=${i.productId()})}" th:text="${i.name()}">Produto</a><span class="sub mono" th:text="${i.sku()}">SKU</span></td>
+                <td class="num"><span class="chip" th:classappend="${i.available().signum() == 0} ? 'out' : 'low'" th:text="${@fmt.qty(i.available())}">0</span></td>
+                <td class="num" th:text="${@fmt.qty(i.reorderPoint())}">0</td>
+                <td class="num hide-m" th:text="${@fmt.qty(i.suggestedQuantity())}">0</td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(low)}"><td colspan="4" class="empty">Nada abaixo do mínimo. Estoque saudável.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Validade <a class="btn sm" th:href="@{/estoque(status='vencendo')}">ver todos</a></h2>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Lote</th><th class="num">Saldo</th><th>Situação</th></tr></thead>
+            <tbody>
+              <tr th:each="l : ${expiring}">
+                <td class="name"><span th:text="${l.productName()}">Produto</span><span class="sub mono" th:text="${l.lotCode()} + ' · ' + ${l.warehouseCode()}">lote</span></td>
+                <td class="num" th:text="${@fmt.qty(l.onHand())}">0</td>
+                <td><span class="chip" th:classappend="${l.expired()} ? 'out' : 'exp'" th:text="${@fmt.expiry(l.expiresOn())}">vence</span></td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(expiring)}"><td colspan="3" class="empty">Nenhum lote vencendo.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

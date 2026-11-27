@@ -1,0 +1,50 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout :: head('Reservas')}"></head>
+<body>
+<div class="shell">
+  <aside th:replace="~{layout :: side('reservations')}"></aside>
+  <main class="content">
+    <div th:replace="~{layout :: flash}"></div>
+    <div class="head"><div><h1>Reservas</h1><p>Estoque separado para pedidos. Quem não é cumprido a tempo volta sozinho para o saldo livre.</p></div></div>
+
+    <section class="card" style="margin-bottom:14px" th:if="${canOperate}">
+      <h2>Nova reserva</h2>
+      <div class="pad"><form class="form" method="post" th:action="@{/reservas}">
+        <label>Pedido<input name="orderRef" required maxlength="80" placeholder="PED-1042"></label>
+        <label>Produto<select name="productId" required><option th:each="p : ${productOptions}" th:value="${p.id}" th:text="${p.sku} + ' · ' + ${p.name}"></option></select></label>
+        <label>Depósito<select name="warehouseId" required><option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.code}"></option></select></label>
+        <label>Quantidade<input name="quantity" type="number" step="0.001" min="0.001" required></label>
+        <label>Validade (minutos)<input name="ttlMinutes" type="number" min="1" max="10080" value="60"></label>
+        <div class="actions"><button class="btn primary" type="submit">Reservar</button></div>
+      </form></div>
+    </section>
+
+    <form class="filters" method="get" th:action="@{/reservas}">
+      <select name="status" aria-label="Situação" data-autosubmit>
+        <option value="">Todas as situações</option>
+        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name() == 'ACTIVE'} ? 'Ativas' : (${s.name() == 'FULFILLED'} ? 'Cumpridas' : (${s.name() == 'CANCELLED'} ? 'Canceladas' : 'Expiradas'))" th:selected="${s.name() == status}"></option>
+      </select>
+    </form>
+    <section class="card"><div class="tablewrap"><table>
+      <thead><tr><th>Pedido</th><th>Produto</th><th>Depósito</th><th class="num">Qtd.</th><th>Situação</th><th class="hide-m">Expira</th><th th:if="${canOperate}"></th></tr></thead>
+      <tbody>
+        <tr th:each="x : ${rows}">
+          <td class="mono" th:text="${x.r().orderRef}">PED</td>
+          <td class="name" th:text="${x.product()}">Produto</td>
+          <td class="mono" th:text="${x.warehouse()}">CD</td>
+          <td class="num" th:text="${@fmt.qty(x.r().quantity)}">0</td>
+          <td><span class="chip" th:classappend="${x.r().status.name() == 'ACTIVE'} ? 'info' : (${x.r().status.name() == 'FULFILLED'} ? 'ok' : (${x.r().status.name() == 'EXPIRED'} ? 'exp' : 'gray'))"
+            th:text="${x.r().status.name() == 'ACTIVE'} ? 'Ativa' : (${x.r().status.name() == 'FULFILLED'} ? 'Cumprida' : (${x.r().status.name() == 'CANCELLED'} ? 'Cancelada' : 'Expirada'))">Ativa</span></td>
+          <td class="hide-m muted" th:text="${x.r().status.name() == 'ACTIVE'} ? ${@fmt.until(x.r().expiresAt)} : '—'">em 30 min</td>
+          <td th:if="${canOperate}"><div style="display:flex;gap:6px;justify-content:flex-end" th:if="${x.r().status.name() == 'ACTIVE'}">
+            <form method="post" th:action="@{/reservas/{id}/cumprir(id=${x.r().id})}"><button class="btn sm primary" type="submit">Cumprir</button></form>
+            <form method="post" th:action="@{/reservas/{id}/cancelar(id=${x.r().id})}"><button class="btn sm" type="submit" data-confirm="Cancelar a reserva e liberar o estoque?">Cancelar</button></form></div></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="7" class="empty">Nenhuma reserva.</td></tr>
+      </tbody></table></div></section>
+  </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

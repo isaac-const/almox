@@ -1,0 +1,36 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout :: head('Compras')}"></head>
+<body>
+<div class="shell">
+  <aside th:replace="~{layout :: side('purchasing')}"></aside>
+  <main class="content">
+    <div th:replace="~{layout :: flash}"></div>
+    <div class="head"><div><h1>Compras</h1><p>Pedidos a fornecedores e recebimento de mercadoria</p></div>
+      <form method="post" th:action="@{/compras/sugerir}" th:if="${canOperate}">
+        <button class="btn primary" type="submit" th:disabled="${lowCount == 0}" th:text="'Gerar pedido com os itens abaixo do mínimo (' + ${lowCount} + ')'"></button>
+      </form></div>
+    <form class="filters" method="get" th:action="@{/compras}">
+      <select name="status" aria-label="Situação" data-autosubmit>
+        <option value="">Todas as situações</option>
+        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label()}" th:selected="${s.name() == status}"></option>
+      </select>
+    </form>
+    <section class="card"><div class="tablewrap"><table>
+      <thead><tr><th>Pedido</th><th>Fornecedor</th><th>Situação</th><th class="num">Itens</th><th class="num hide-m">Total</th><th class="hide-m">Criado</th></tr></thead>
+      <tbody>
+        <tr th:each="o : ${orders}">
+          <td class="name"><a th:href="@{/compras/{id}(id=${o.id})}" class="mono" th:text="${o.number}">PC-0001</a></td>
+          <td th:text="${o.supplier}">Fornecedor</td>
+          <td><span class="chip" th:classappend="${o.status.name() == 'RECEIVED'} ? 'ok' : (${o.status.name() == 'CANCELLED'} ? 'gray' : (${o.status.name() == 'DRAFT'} ? 'gray' : 'info'))" th:text="${o.status.label()}">Enviado</span></td>
+          <td class="num" th:text="${#lists.size(o.lines)}">0</td>
+          <td class="num hide-m" th:text="${@fmt.money(o.totalCents())}">R$ 0</td>
+          <td class="hide-m muted" th:text="${@fmt.dateTime(o.createdAt)}">data</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(orders)}"><td colspan="6" class="empty">Nenhum pedido ainda.</td></tr>
+      </tbody></table></div></section>
+  </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

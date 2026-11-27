@@ -1,0 +1,98 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout :: head(${p.name})}"></head>
+<body>
+<div class="shell">
+  <aside th:replace="~{layout :: side('stock')}"></aside>
+  <main class="content">
+    <div th:replace="~{layout :: flash}"></div>
+    <p class="crumb"><a th:href="@{/estoque}">Estoque</a> / <span class="mono" th:text="${p.sku}">SKU</span></p>
+    <div class="head"><div><h1 th:text="${p.name}">Produto</h1>
+      <p><span th:text="${p.category}">Cat</span> · <span th:text="${p.unit.label()}">unidade</span>
+        <span class="chip info" th:if="${p.tracksLots}">controla lote</span></p></div>
+      <span class="chip" th:classappend="${s.status().name() == 'OK'} ? 'ok' : (${s.status().name() == 'LOW'} ? 'low' : 'out')"
+        th:text="${s.status().name() == 'OK'} ? 'Em dia' : (${s.status().name() == 'LOW'} ? 'Abaixo do mínimo' : 'Zerado')">Em dia</span></div>
+
+    <section class="card" style="margin-bottom:14px">
+      <div class="facts">
+        <div><span>Disponível</span><b th:text="${@fmt.qty(s.available())} + ' ' + ${p.unit.name().toLowerCase()}">0</b></div>
+        <div><span>Reservado</span><b th:text="${@fmt.qty(s.reserved())}">0</b></div>
+        <div><span>Ponto de reposição</span><b th:text="${@fmt.qty(p.reorderPoint)}">0</b></div>
+        <div><span>Valor em estoque</span><b th:text="${@fmt.money(s.valueCents())}">R$ 0</b></div>
+      </div>
+    </section>
+
+    <div class="grid g2">
+      <section class="card">
+        <h2>Saldos por depósito e lote</h2>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Depósito</th><th>Lote</th><th>Validade</th><th class="num">Em estoque</th><th class="num">Reservado</th></tr></thead>
+          <tbody>
+            <tr th:each="l : ${lots}">
+              <td class="mono" th:text="${l.warehouseCode()}">CD</td>
+              <td class="mono" th:text="${l.lotCode() ?: '—'}">lote</td>
+              <td><span class="chip" th:if="${l.expiresOn() != null}" th:classappend="${@fmt.expired(l.expiresOn())} ? 'out' : (${@fmt.expiringSoon(l.expiresOn())} ? 'exp' : 'gray')" th:text="${@fmt.date(l.expiresOn())} + ' · ' + ${@fmt.expiry(l.expiresOn())}">data</span><span class="muted" th:if="${l.expiresOn() == null}">—</span></td>
+              <td class="num" th:text="${@fmt.qty(l.onHand())}">0</td>
+              <td class="num" th:text="${@fmt.qty(l.reserved())}">0</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(lots)}"><td colspan="5" class="empty">Sem saldo em nenhum depósito.</td></tr>
+          </tbody></table></div>
+        <h2 style="padding-top:20px">Últimas movimentações</h2>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Quando</th><th>Tipo</th><th>Depósito</th><th class="num">Qtd.</th><th class="hide-m">Referência</th></tr></thead>
+          <tbody>
+            <tr th:each="m : ${recent}">
+              <td th:text="${@fmt.dateTime(m.at())}">data</td>
+              <td><span class="chip" th:classappend="${m.incoming()} ? 'in' : 'outm'" th:text="${T(dev.almox.stock.domain.MovementType).valueOf(m.type()).label()}">Entrada</span></td>
+              <td class="mono" th:text="${m.warehouse()}">CD</td>
+              <td class="num" th:text="${(m.incoming() ? '+' : '−') + @fmt.qty(m.quantity())}">+0</td>
+              <td class="hide-m muted" th:text="${m.reference() ?: m.reason() ?: ''}">ref</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(recent)}"><td colspan="5" class="empty">Nenhuma movimentação ainda.</td></tr>
+          </tbody></table></div>
+        <p style="padding:10px 18px 16px"><a class="btn sm" th:href="@{/movimentacoes(product=${p.id})}">Ver livro completo deste produto</a></p>
+      </section>
+
+      <section class="card" th:if="${canOperate}">
+        <div data-tabs="in">
+          <div class="tabs" role="tablist"><button type="button" data-tab="in">Entrada</button><button type="button" data-tab="out">Saída</button><button type="button" data-tab="adj">Contagem</button></div>
+          <div class="pad" data-panel="in">
+            <form class="form" method="post" th:action="@{/movimentacoes/entrada}">
+              <input type="hidden" name="productId" th:value="${p.id}"><input type="hidden" name="back" th:value="'/estoque/' + ${p.id}">
+              <label>Depósito<select name="warehouseId" required><option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.code}"></option></select></label>
+              <label>Quantidade<input name="quantity" type="number" step="0.001" min="0.001" required></label>
+              <label th:if="${p.tracksLots}">Lote<input name="lotCode" required></label>
+              <label th:if="${p.tracksLots}">Validade<input name="expiresOn" type="date"></label>
+              <label class="wide">Referência (nota fiscal, pedido)<input name="reference" maxlength="80"></label>
+              <div class="actions wide"><button class="btn primary" type="submit">Registrar entrada</button></div>
+            </form>
+          </div>
+          <div class="pad" data-panel="out" hidden>
+            <form class="form" method="post" th:action="@{/movimentacoes/saida}">
+              <input type="hidden" name="productId" th:value="${p.id}"><input type="hidden" name="back" th:value="'/estoque/' + ${p.id}">
+              <label>Depósito<select name="warehouseId" required><option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.code}"></option></select></label>
+              <label>Quantidade<input name="quantity" type="number" step="0.001" min="0.001" required></label>
+              <label class="wide">Motivo ou pedido<input name="reason" maxlength="200" placeholder="Ex.: venda, avaria"></label>
+              <p class="muted small wide" th:if="${p.tracksLots}">Sai primeiro o lote que vence primeiro (FEFO).</p>
+              <div class="actions wide"><button class="btn dark" type="submit">Registrar saída</button></div>
+            </form>
+          </div>
+          <div class="pad" data-panel="adj" hidden>
+            <form class="form" method="post" th:action="@{/movimentacoes/ajuste}">
+              <input type="hidden" name="productId" th:value="${p.id}"><input type="hidden" name="back" th:value="'/estoque/' + ${p.id}">
+              <label>Depósito<select name="warehouseId" required><option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.code}"></option></select></label>
+              <label>Quantidade contada<input name="countedQuantity" type="number" step="0.001" min="0" required></label>
+              <label th:if="${p.tracksLots}">Lote contado (id)<select name="lotId"><option th:each="l : ${lots}" th:value="${l.lotCode()}" th:text="${l.lotCode()}" disabled></option></select></label>
+              <label class="wide">Motivo (obrigatório)<input name="reason" required minlength="3" maxlength="200" placeholder="Ex.: contagem de inventário"></label>
+              <p class="muted small wide">O sistema grava só a diferença entre o saldo e a contagem.</p>
+              <div class="actions wide"><button class="btn dark" type="submit">Ajustar saldo</button></div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

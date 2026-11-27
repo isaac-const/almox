@@ -1,0 +1,84 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout :: head('Movimentações')}"></head>
+<body>
+<div class="shell">
+  <aside th:replace="~{layout :: side('ledger')}"></aside>
+  <main class="content">
+    <div th:replace="~{layout :: flash}"></div>
+    <div class="head"><div><h1>Movimentações</h1><p>Livro de estoque: só recebe lançamentos, nunca se edita. Erro se corrige com novo lançamento.</p></div></div>
+
+    <section class="card" style="margin-bottom:14px" th:if="${canOperate}">
+      <div data-tabs="in">
+        <div class="tabs" role="tablist"><button type="button" data-tab="in">Entrada</button><button type="button" data-tab="out">Saída</button><button type="button" data-tab="tr">Transferência</button><button type="button" data-tab="adj">Ajuste por contagem</button></div>
+        <div class="pad" data-panel="in">
+          <form class="form" method="post" th:action="@{/movimentacoes/entrada}">
+            <label>Produto<select name="productId" required><option th:each="p : ${productOptions}" th:value="${p.id}" th:text="${p.sku} + ' · ' + ${p.name}"></option></select></label>
+            <label>Depósito<select name="warehouseId" required><option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.code}"></option></select></label>
+            <label>Quantidade<input name="quantity" type="number" step="0.001" min="0.001" required></label>
+            <label>Lote <small class="muted">se o produto controla</small><input name="lotCode" maxlength="60"></label>
+            <label>Validade<input name="expiresOn" type="date"></label>
+            <label>Referência<input name="reference" maxlength="80" placeholder="NF, pedido"></label>
+            <div class="actions"><button class="btn primary" type="submit">Registrar entrada</button></div>
+          </form>
+        </div>
+        <div class="pad" data-panel="out" hidden>
+          <form class="form" method="post" th:action="@{/movimentacoes/saida}">
+            <label>Produto<select name="productId" required><option th:each="p : ${productOptions}" th:value="${p.id}" th:text="${p.sku} + ' · ' + ${p.name}"></option></select></label>
+            <label>Depósito<select name="warehouseId" required><option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.code}"></option></select></label>
+            <label>Quantidade<input name="quantity" type="number" step="0.001" min="0.001" required></label>
+            <label>Motivo<input name="reason" maxlength="200" placeholder="venda, avaria..."></label>
+            <label>Referência<input name="reference" maxlength="80" placeholder="pedido"></label>
+            <div class="actions"><button class="btn dark" type="submit">Registrar saída</button></div>
+          </form>
+          <p class="muted small" style="margin-top:8px">Sai primeiro o lote que vence primeiro (FEFO). Lote vencido e saldo reservado não saem.</p>
+        </div>
+        <div class="pad" data-panel="tr" hidden>
+          <form class="form" method="post" th:action="@{/movimentacoes/transferencia}">
+            <label>Produto<select name="productId" required><option th:each="p : ${productOptions}" th:value="${p.id}" th:text="${p.sku} + ' · ' + ${p.name}"></option></select></label>
+            <label>De<select name="fromWarehouseId" required><option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.code}"></option></select></label>
+            <label>Para<select name="toWarehouseId" required><option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.code}"></option></select></label>
+            <label>Quantidade<input name="quantity" type="number" step="0.001" min="0.001" required></label>
+            <div class="actions"><button class="btn dark" type="submit">Transferir</button></div>
+          </form>
+        </div>
+        <div class="pad" data-panel="adj" hidden>
+          <form class="form" method="post" th:action="@{/movimentacoes/ajuste}">
+            <label>Produto<select name="productId" required><option th:each="p : ${productOptions}" th:value="${p.id}" th:text="${p.sku} + ' · ' + ${p.name}"></option></select></label>
+            <label>Depósito<select name="warehouseId" required><option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.code}"></option></select></label>
+            <label>Quantidade contada<input name="countedQuantity" type="number" step="0.001" min="0" required></label>
+            <label>Motivo (obrigatório)<input name="reason" required minlength="3" maxlength="200" placeholder="contagem de inventário"></label>
+            <div class="actions"><button class="btn dark" type="submit">Ajustar saldo</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <form class="filters" method="get" th:action="@{/movimentacoes}">
+      <select name="type" aria-label="Tipo" data-autosubmit>
+        <option value="">Todos os tipos</option>
+        <option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.label()}" th:selected="${t.name() == type}"></option>
+      </select>
+      <input type="hidden" name="product" th:value="${product}" th:if="${product != null}">
+      <a class="btn sm" th:href="@{/movimentacoes}" th:if="${product != null or !type.isEmpty()}">Limpar filtros</a>
+    </form>
+    <section class="card"><div class="tablewrap"><table>
+      <thead><tr><th>Quando</th><th>Tipo</th><th>Produto</th><th>Depósito</th><th class="hide-m">Lote</th><th class="num">Quantidade</th><th class="hide-m">Referência / motivo</th><th class="hide-m">Quem</th></tr></thead>
+      <tbody>
+        <tr th:each="m : ${rows}">
+          <td th:text="${@fmt.dateTime(m.at())}">data</td>
+          <td><span class="chip" th:classappend="${m.incoming()} ? 'in' : 'outm'" th:text="${T(dev.almox.stock.domain.MovementType).valueOf(m.type()).label()}">Entrada</span></td>
+          <td class="name"><a th:href="@{/movimentacoes(product=${m.sku()})}" th:remove="all"></a><span th:text="${m.productName()}">Produto</span><span class="sub mono" th:text="${m.sku()}">SKU</span></td>
+          <td class="mono" th:text="${m.warehouse()}">CD</td>
+          <td class="mono hide-m" th:text="${m.lot() ?: '—'}">lote</td>
+          <td class="num" th:text="${(m.incoming() ? '+' : '−') + @fmt.qty(m.quantity())}">+0</td>
+          <td class="hide-m muted" th:text="${m.reference() != null ? m.reference() : (m.reason() ?: '')}">ref</td>
+          <td class="hide-m muted" th:text="${m.user()}">user</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="8" class="empty">Nenhuma movimentação.</td></tr>
+      </tbody></table></div></section>
+  </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
