@@ -2,20 +2,29 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
 <head th:replace="~{layout :: head('Entrar')}"></head>
 <body class="login">
-<main class="login-card">
-  <div class="logo">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1c1917"/><path d="M14 24 32 14l18 10v20L32 54 14 44z" fill="#f59e0b"/><path d="M14 24l18 10 18-10M32 34v20" fill="none" stroke="#1c1917" stroke-width="3" stroke-linejoin="round"/></svg>
-    almox
-  </div>
-  <h1>Entrar</h1>
-  <p>Gestão de estoque</p>
-  <div class="flash error" role="alert" th:if="${param.error}">Usuário ou senha incorretos.</div>
-  <div class="flash ok" th:if="${param.saiu}">Você saiu.</div>
-  <form th:action="@{/login}" method="post">
-    <label>Usuário<input name="username" autocomplete="username" required autofocus></label>
-    <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
-    <button class="btn primary" type="submit">Entrar</button>
-  </form>
-</main>
+<div class="login-wrap">
+  <section class="login-art">
+    <div class="logo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="3" fill="#ffc400"/><path d="M14 24 32 14l18 10v20L32 54 14 44z" fill="#16181a"/><path d="M14 24l18 10 18-10M32 34v20" fill="none" stroke="#ffc400" stroke-width="3" stroke-linejoin="round"/></svg>
+      <span>almox</span>
+    </div>
+    <div>
+      <h2>Cada item no <em>lugar</em>, cada saída no livro.</h2>
+      <p>Saldo por depósito e lote, validade controlada e nenhuma contagem sobrescrita.</p>
+    </div>
+    <div class="tag"><span>livro imutável</span><span>FEFO</span><span>reposição automática</span></div>
+  </section>
+  <main class="login-card">
+    <h1>Entrar</h1>
+    <p>Gestão de estoque</p>
+    <div class="flash error" role="alert" th:if="${param.error}">Usuário ou senha incorretos.</div>
+    <div class="flash ok" th:if="${param.saiu}">Você saiu.</div>
+    <form th:action="@{/login}" method="post">
+      <label>Usuário<input name="username" autocomplete="username" required autofocus></label>
+      <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn primary" type="submit">Entrar</button>
+    </form>
+  </main>
+</div>
 </body>
 </html>

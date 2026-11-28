@@ -113,7 +113,7 @@ public class SecurityConfig {
     @Bean @Order(2)
     SecurityFilterChain web(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(a -> a
-                        .requestMatchers("/login", "/css/**", "/js/**", "/favicon.svg", "/actuator/health/**", "/actuator/info").permitAll()
+                        .requestMatchers("/login", "/css/**", "/js/**", "/fonts/**", "/favicon.svg", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers(new AntPathRequestMatcher("/actuator/**")).hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(f -> f.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
