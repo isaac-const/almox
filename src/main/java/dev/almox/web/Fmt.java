@@ -50,11 +50,11 @@ public class Fmt {
         return f.format(s);
     }
 
-    public String date(LocalDate d) { return d == null ? "—" : d.format(DATE); }
+    public String date(LocalDate d) { return d == null ? "-" : d.format(DATE); }
 
     public String dateShort(LocalDate d) { return d == null ? "" : d.format(DATE_SHORT); }
 
-    public String dateTime(Instant i) { return i == null ? "—" : i.atZone(clock.getZone()).format(DATE_TIME); }
+    public String dateTime(Instant i) { return i == null ? "-" : i.atZone(clock.getZone()).format(DATE_TIME); }
 
     /** "vence em 5 dias", "vence hoje", "vencido há 3 dias". */
     public String expiry(LocalDate d) {

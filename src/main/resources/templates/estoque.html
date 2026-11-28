@@ -35,9 +35,9 @@
               <td class="num"><div class="qtyline"><b th:text="${@fmt.qty(r.available())} + ' ' + ${r.unit().toLowerCase()}">0</b>
                 <div class="gauge" th:classappend="${r.status().name() == 'LOW'} ? 'low' : (${r.status().name() == 'OUT'} ? 'out' : '')" th:if="${r.reorderPoint().signum() > 0}">
                   <i th:style="'width:' + ${@fmt.percent(r.available(), r.reorderPoint().add(r.reorderPoint()))} + '%'"></i></div></div></td>
-              <td class="num hide-m" th:text="${r.reserved().signum() > 0} ? ${@fmt.qty(r.reserved())} : '—'">0</td>
+              <td class="num hide-m" th:text="${r.reserved().signum() > 0} ? ${@fmt.qty(r.reserved())} : '-'">0</td>
               <td class="num hide-m" th:text="${@fmt.qty(r.onHand())}">0</td>
-              <td class="hide-m"><span class="chip" th:if="${r.nextExpiry() != null}" th:classappend="${@fmt.expired(r.nextExpiry())} ? 'out' : (${@fmt.expiringSoon(r.nextExpiry())} ? 'exp' : 'gray')" th:text="${@fmt.dateShort(r.nextExpiry())}">01/01</span><span class="muted" th:if="${r.nextExpiry() == null}">—</span></td>
+              <td class="hide-m"><span class="chip" th:if="${r.nextExpiry() != null}" th:classappend="${@fmt.expired(r.nextExpiry())} ? 'out' : (${@fmt.expiringSoon(r.nextExpiry())} ? 'exp' : 'gray')" th:text="${@fmt.dateShort(r.nextExpiry())}">01/01</span><span class="muted" th:if="${r.nextExpiry() == null}">-</span></td>
               <td><span class="chip" th:classappend="${r.status().name() == 'OK'} ? 'ok' : (${r.status().name() == 'LOW'} ? 'low' : 'out')"
                 th:text="${r.status().name() == 'OK'} ? 'Em dia' : (${r.status().name() == 'LOW'} ? 'Baixo' : 'Zerado')">Em dia</span></td>
               <td class="num hide-m" th:text="${@fmt.money(r.valueCents())}">R$ 0</td>

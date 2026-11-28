@@ -30,8 +30,8 @@
           <tbody>
             <tr th:each="l : ${lots}">
               <td class="mono" th:text="${l.warehouseCode()}">CD</td>
-              <td class="mono" th:text="${l.lotCode() ?: '—'}">lote</td>
-              <td><span class="chip" th:if="${l.expiresOn() != null}" th:classappend="${@fmt.expired(l.expiresOn())} ? 'out' : (${@fmt.expiringSoon(l.expiresOn())} ? 'exp' : 'gray')" th:text="${@fmt.date(l.expiresOn())} + ' · ' + ${@fmt.expiry(l.expiresOn())}">data</span><span class="muted" th:if="${l.expiresOn() == null}">—</span></td>
+              <td class="mono" th:text="${l.lotCode() ?: '-'}">lote</td>
+              <td><span class="chip" th:if="${l.expiresOn() != null}" th:classappend="${@fmt.expired(l.expiresOn())} ? 'out' : (${@fmt.expiringSoon(l.expiresOn())} ? 'exp' : 'gray')" th:text="${@fmt.date(l.expiresOn())} + ' · ' + ${@fmt.expiry(l.expiresOn())}">data</span><span class="muted" th:if="${l.expiresOn() == null}">-</span></td>
               <td class="num" th:text="${@fmt.qty(l.onHand())}">0</td>
               <td class="num" th:text="${@fmt.qty(l.reserved())}">0</td>
             </tr>

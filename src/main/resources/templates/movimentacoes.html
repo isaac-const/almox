@@ -70,7 +70,7 @@
           <td><span class="chip" th:classappend="${m.incoming()} ? 'in' : 'outm'" th:text="${T(dev.almox.stock.domain.MovementType).valueOf(m.type()).label()}">Entrada</span></td>
           <td class="name"><a th:href="@{/movimentacoes(product=${m.sku()})}" th:remove="all"></a><span th:text="${m.productName()}">Produto</span><span class="sub mono" th:text="${m.sku()}">SKU</span></td>
           <td class="mono" th:text="${m.warehouse()}">CD</td>
-          <td class="mono hide-m" th:text="${m.lot() ?: '—'}">lote</td>
+          <td class="mono hide-m" th:text="${m.lot() ?: '-'}">lote</td>
           <td class="num" th:text="${(m.incoming() ? '+' : '−') + @fmt.qty(m.quantity())}">+0</td>
           <td class="hide-m muted" th:text="${m.reference() != null ? m.reference() : (m.reason() ?: '')}">ref</td>
           <td class="hide-m muted" th:text="${m.user()}">user</td>

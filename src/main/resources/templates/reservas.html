@@ -36,7 +36,7 @@
           <td class="num" th:text="${@fmt.qty(x.r().quantity)}">0</td>
           <td><span class="chip" th:classappend="${x.r().status.name() == 'ACTIVE'} ? 'info' : (${x.r().status.name() == 'FULFILLED'} ? 'ok' : (${x.r().status.name() == 'EXPIRED'} ? 'exp' : 'gray'))"
             th:text="${x.r().status.name() == 'ACTIVE'} ? 'Ativa' : (${x.r().status.name() == 'FULFILLED'} ? 'Cumprida' : (${x.r().status.name() == 'CANCELLED'} ? 'Cancelada' : 'Expirada'))">Ativa</span></td>
-          <td class="hide-m muted" th:text="${x.r().status.name() == 'ACTIVE'} ? ${@fmt.until(x.r().expiresAt)} : '—'">em 30 min</td>
+          <td class="hide-m muted" th:text="${x.r().status.name() == 'ACTIVE'} ? ${@fmt.until(x.r().expiresAt)} : '-'">em 30 min</td>
           <td th:if="${canOperate}"><div style="display:flex;gap:6px;justify-content:flex-end" th:if="${x.r().status.name() == 'ACTIVE'}">
             <form method="post" th:action="@{/reservas/{id}/cumprir(id=${x.r().id})}"><button class="btn sm primary" type="submit">Cumprir</button></form>
             <form method="post" th:action="@{/reservas/{id}/cancelar(id=${x.r().id})}"><button class="btn sm" type="submit" data-confirm="Cancelar a reserva e liberar o estoque?">Cancelar</button></form></div></td>
