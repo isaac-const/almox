@@ -4,18 +4,19 @@
 <body>
 <div class="shell">
   <aside th:replace="~{layout :: side('dashboard')}"></aside>
-  <main class="content">
+  <main class="content" id="conteudo">
     <div th:replace="~{layout :: flash}"></div>
-    <div class="head"><div><h1>Painel</h1><p>Visão geral do estoque agora</p></div>
+    <div class="head"><div><h1>Painel</h1>
+      <p class="lead" th:with="h=${#temporals.createNow().hour}" th:text="${(h &lt; 12 ? 'Bom dia' : (h &lt; 18 ? 'Boa tarde' : 'Boa noite')) + ', ' + #strings.capitalize(me) + '. Veja como está o estoque agora.'}">Bom dia.</p></div>
       <a class="btn dark" th:href="@{/compras}" th:if="${kpis.lowStock() > 0 and canOperate}" th:text="'Ver reposição (' + ${kpis.lowStock()} + ')'">Ver reposição</a></div>
 
     <section class="kpis">
-      <article class="kpi"><span>Produtos ativos</span><b th:text="${kpis.activeProducts()}">0</b><small>no catálogo</small></article>
-      <article class="kpi hl"><span>Valor em estoque</span><b th:text="${@fmt.moneyCompact(kpis.totalValueCents())}">R$ 0</b><small>a preço de custo</small></article>
-      <article class="kpi warn"><span>Abaixo do mínimo</span><b th:text="${kpis.lowStock()}">0</b><small>pedem reposição</small></article>
-      <article class="kpi bad"><span>Zerados</span><b th:text="${kpis.outOfStock()}">0</b><small>sem saldo</small></article>
-      <article class="kpi warn"><span>Lotes vencendo</span><b th:text="${kpis.expiringLots()}">0</b><small>em até 30 dias</small></article>
-      <article class="kpi"><span>Movimentos hoje</span><b th:text="${kpis.movementsToday()}">0</b><small>no livro</small></article>
+      <a class="kpi" th:href="@{/produtos}"><span>Produtos ativos</span><b th:text="${kpis.activeProducts()}">0</b><small>no catálogo</small></a>
+      <a class="kpi hl" th:href="@{/estoque}"><span>Valor em estoque</span><b th:text="${@fmt.moneyCompact(kpis.totalValueCents())}">R$ 0</b><small>a preço de custo</small></a>
+      <a class="kpi warn" th:href="@{/estoque(status='baixo')}"><span>Abaixo do mínimo</span><b th:text="${kpis.lowStock()}">0</b><small>pedem reposição</small></a>
+      <a class="kpi bad" th:href="@{/estoque(status='zerado')}"><span>Zerados</span><b th:text="${kpis.outOfStock()}">0</b><small>sem saldo</small></a>
+      <a class="kpi warn" th:href="@{/estoque(status='vencendo')}"><span>Lotes vencendo</span><b th:text="${kpis.expiringLots()}">0</b><small>em até 30 dias</small></a>
+      <a class="kpi" th:href="@{/movimentacoes}"><span>Movimentos hoje</span><b th:text="${kpis.movementsToday()}">0</b><small>no livro</small></a>
     </section>
 
     <div class="grid g2">
@@ -45,7 +46,7 @@
         <h2>Precisam de reposição <a class="btn sm" th:href="@{/estoque(status='baixo')}">ver todos</a></h2>
         <div class="tablewrap">
           <table>
-            <thead><tr><th>Produto</th><th class="num">Disponível</th><th class="num">Mínimo</th><th class="num hide-m">Sugestão de compra</th></tr></thead>
+            <thead><tr><th scope="col">Produto</th><th scope="col" class="num">Disponível</th><th scope="col" class="num">Mínimo</th><th scope="col" class="num hide-m">Sugestão de compra</th></tr></thead>
             <tbody>
               <tr th:each="i : ${low}">
                 <td class="name"><a th:href="@{/estoque/{id}(id=${i.productId()})}" th:text="${i.name()}">Produto</a><span class="sub mono" th:text="${i.sku()}">SKU</span></td>
@@ -62,7 +63,7 @@
         <h2>Validade <a class="btn sm" th:href="@{/estoque(status='vencendo')}">ver todos</a></h2>
         <div class="tablewrap">
           <table>
-            <thead><tr><th>Lote</th><th class="num">Saldo</th><th>Situação</th></tr></thead>
+            <thead><tr><th scope="col">Lote</th><th scope="col" class="num">Saldo</th><th scope="col">Situação</th></tr></thead>
             <tbody>
               <tr th:each="l : ${expiring}">
                 <td class="name"><span th:text="${l.productName()}">Produto</span><span class="sub mono" th:text="${l.lotCode()} + ' · ' + ${l.warehouseCode()}">lote</span></td>

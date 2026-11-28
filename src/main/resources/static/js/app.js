@@ -31,6 +31,42 @@
     show(root.dataset.tabs || tabs[0].dataset.tab);
   });
 
+  // Tabelas ordenáveis: <table data-sortable>. O título da coluna vira um botão (funciona com teclado).
+  var collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
+  function cellValue(cell) {
+    var t = (cell.dataset.v || cell.textContent).replace(/\s+/g, ' ').trim();
+    var m = t.match(/^(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}):(\d{2}))?/);
+    if (m) { return Date.UTC(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)); }
+    m = t.match(/^(\d{2})\/(\d{2})$/);
+    if (m) { return +m[2] * 100 + +m[1]; }
+    m = t.match(/^([-+\u2212])?\s*(?:R\$\s*)?(\d[\d.]*(?:,\d+)?)(?:\s|$)/);
+    if (m) { var n = parseFloat(m[2].replace(/\./g, '').replace(',', '.')); return (m[1] === '-' || m[1] === '\u2212') ? -n : n; }
+    return t.toLowerCase();
+  }
+  document.querySelectorAll('table[data-sortable]').forEach(function (table) {
+    var heads = Array.prototype.slice.call(table.tHead.rows[0].cells);
+    heads.forEach(function (th, col) {
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'sortbtn';
+      while (th.firstChild) { btn.appendChild(th.firstChild); }
+      th.appendChild(btn);
+      th.setAttribute('aria-sort', 'none');
+      btn.addEventListener('click', function () {
+        var asc = th.getAttribute('aria-sort') !== 'ascending';
+        heads.forEach(function (h) { h.setAttribute('aria-sort', 'none'); });
+        th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+        var body = table.tBodies[0];
+        var rows = Array.prototype.slice.call(body.rows).filter(function (r) { return r.cells.length === heads.length; });
+        rows.sort(function (a, b) {
+          var x = cellValue(a.cells[col]), y = cellValue(b.cells[col]);
+          var c = (typeof x === 'number' && typeof y === 'number') ? x - y : collator.compare(String(x), String(y));
+          return asc ? c : -c;
+        });
+        rows.forEach(function (r) { body.appendChild(r); });
+      });
+    });
+  });
+
   // Mensagens somem sozinhas depois de um tempo
   document.querySelectorAll('.flash.ok').forEach(function (f) { setTimeout(function () { f.classList.add('gone'); }, 5000); });
 })();

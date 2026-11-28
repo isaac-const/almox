@@ -4,7 +4,7 @@
 <body>
 <div class="shell">
   <aside th:replace="~{layout :: side('purchasing')}"></aside>
-  <main class="content">
+  <main class="content" id="conteudo">
     <div th:replace="~{layout :: flash}"></div>
     <p class="crumb"><a th:href="@{/compras}">Compras</a> / <span class="mono" th:text="${po.number}">PC</span></p>
     <div class="head"><div><h1 th:text="${po.supplier}">Fornecedor</h1>
@@ -16,7 +16,7 @@
       </div></div>
     <p class="muted" th:if="${po.notes != null}" th:text="${po.notes}" style="margin-bottom:12px">obs</p>
     <section class="card"><div class="tablewrap"><table>
-      <thead><tr><th>Produto</th><th class="num">Pedido</th><th>Recebimento</th><th class="num hide-m">Custo unit.</th><th class="num hide-m">Subtotal</th><th th:if="${canOperate and (po.status.name() == 'SENT' or po.status.name() == 'PARTIALLY_RECEIVED')}">Receber agora</th></tr></thead>
+      <thead><tr><th scope="col">Produto</th><th scope="col" class="num">Pedido</th><th scope="col">Recebimento</th><th scope="col" class="num hide-m">Custo unit.</th><th scope="col" class="num hide-m">Subtotal</th><th scope="col" th:if="${canOperate and (po.status.name() == 'SENT' or po.status.name() == 'PARTIALLY_RECEIVED')}">Receber agora</th></tr></thead>
       <tbody>
         <tr th:each="l : ${po.lines}" th:with="p=${productsById.get(l.productId)}">
           <td class="name"><span th:text="${p.name}">Produto</span><span class="sub mono" th:text="${p.sku}">SKU</span></td>

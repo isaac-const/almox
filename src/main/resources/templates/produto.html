@@ -4,7 +4,7 @@
 <body>
 <div class="shell">
   <aside th:replace="~{layout :: side('stock')}"></aside>
-  <main class="content">
+  <main class="content" id="conteudo">
     <div th:replace="~{layout :: flash}"></div>
     <p class="crumb"><a th:href="@{/estoque}">Estoque</a> / <span class="mono" th:text="${p.sku}">SKU</span></p>
     <div class="head"><div><h1 th:text="${p.name}">Produto</h1>
@@ -26,7 +26,7 @@
       <section class="card">
         <h2>Saldos por depósito e lote</h2>
         <div class="tablewrap"><table>
-          <thead><tr><th>Depósito</th><th>Lote</th><th>Validade</th><th class="num">Em estoque</th><th class="num">Reservado</th></tr></thead>
+          <thead><tr><th scope="col">Depósito</th><th scope="col">Lote</th><th scope="col">Validade</th><th scope="col" class="num">Em estoque</th><th scope="col" class="num">Reservado</th></tr></thead>
           <tbody>
             <tr th:each="l : ${lots}">
               <td class="mono" th:text="${l.warehouseCode()}">CD</td>
@@ -39,7 +39,7 @@
           </tbody></table></div>
         <h2 style="padding-top:20px">Últimas movimentações</h2>
         <div class="tablewrap"><table>
-          <thead><tr><th>Quando</th><th>Tipo</th><th>Depósito</th><th class="num">Qtd.</th><th class="hide-m">Referência</th></tr></thead>
+          <thead><tr><th scope="col">Quando</th><th scope="col">Tipo</th><th scope="col">Depósito</th><th scope="col" class="num">Qtd.</th><th scope="col" class="hide-m">Referência</th></tr></thead>
           <tbody>
             <tr th:each="m : ${recent}">
               <td th:text="${@fmt.dateTime(m.at())}">data</td>

@@ -4,7 +4,7 @@
 <body>
 <div class="shell">
   <aside th:replace="~{layout :: side('products')}"></aside>
-  <main class="content">
+  <main class="content" id="conteudo">
     <div th:replace="~{layout :: flash}"></div>
     <div class="head"><div><h1>Produtos</h1><p>Catálogo e regras de reposição</p></div></div>
     <section class="card" style="margin-bottom:14px" th:if="${canAdmin}">
@@ -24,8 +24,9 @@
     <form class="filters" method="get" th:action="@{/produtos}">
       <input type="search" name="q" th:value="${q}" placeholder="Buscar por nome ou SKU" aria-label="Buscar" data-autosubmit>
     </form>
-    <section class="card"><div class="tablewrap"><table>
-      <thead><tr><th>Produto</th><th class="hide-m">Categoria</th><th>Un.</th><th class="num">Custo</th><th class="num">Reposição</th><th>Lote</th></tr></thead>
+    <section class="card"><div class="tablewrap"><table data-sortable>
+<caption class="sr">Catálogo de produtos. Clique no título de uma coluna para ordenar.</caption>
+      <thead><tr><th scope="col">Produto</th><th scope="col" class="hide-m">Categoria</th><th scope="col">Un.</th><th scope="col" class="num">Custo</th><th scope="col" class="num">Reposição</th><th scope="col">Lote</th></tr></thead>
       <tbody>
         <tr th:each="p : ${items}">
           <td class="name"><a th:href="@{/estoque/{id}(id=${p.id})}" th:text="${p.name}">Produto</a><span class="sub mono" th:text="${p.sku}">SKU</span></td>
@@ -34,7 +35,7 @@
           <td class="num"><span th:text="${@fmt.qty(p.reorderPoint)}">0</span><span class="sub" th:if="${p.reorderQuantity.signum() > 0}" th:text="'comprar ' + ${@fmt.qty(p.reorderQuantity)}">comprar</span></td>
           <td><span class="chip info" th:if="${p.tracksLots}">lote</span></td>
         </tr>
-        <tr th:if="${#lists.isEmpty(items)}"><td colspan="6" class="empty">Nenhum produto.</td></tr>
+        <tr th:if="${#lists.isEmpty(items)}"><td colspan="6" class="empty"><strong>Nenhum produto cadastrado.</strong>Cadastre o primeiro para começar a controlar o estoque.</td></tr>
       </tbody></table></div></section>
   </main>
 </div>

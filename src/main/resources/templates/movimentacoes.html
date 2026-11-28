@@ -1,12 +1,12 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
-<head th:replace="~{layout :: head('Movimentações')}"></head>
+<head th:replace="~{layout :: head('Movimentos')}"></head>
 <body>
 <div class="shell">
   <aside th:replace="~{layout :: side('ledger')}"></aside>
-  <main class="content">
+  <main class="content" id="conteudo">
     <div th:replace="~{layout :: flash}"></div>
-    <div class="head"><div><h1>Movimentações</h1><p>Livro de estoque: só recebe lançamentos, nunca se edita. Erro se corrige com novo lançamento.</p></div></div>
+    <div class="head"><div><h1>Movimentos</h1><p>Livro de estoque: só recebe lançamentos, nunca se edita. Erro se corrige com novo lançamento.</p></div></div>
 
     <section class="card" style="margin-bottom:14px" th:if="${canOperate}">
       <div data-tabs="in">
@@ -62,8 +62,9 @@
       <input type="hidden" name="product" th:value="${product}" th:if="${product != null}">
       <a class="btn sm" th:href="@{/movimentacoes}" th:if="${product != null or !type.isEmpty()}">Limpar filtros</a>
     </form>
-    <section class="card"><div class="tablewrap"><table>
-      <thead><tr><th>Quando</th><th>Tipo</th><th>Produto</th><th>Depósito</th><th class="hide-m">Lote</th><th class="num">Quantidade</th><th class="hide-m">Referência / motivo</th><th class="hide-m">Quem</th></tr></thead>
+    <section class="card"><div class="tablewrap"><table data-sortable>
+<caption class="sr">Livro de movimentações de estoque. Clique no título de uma coluna para ordenar.</caption>
+      <thead><tr><th scope="col">Quando</th><th scope="col">Tipo</th><th scope="col">Produto</th><th scope="col">Depósito</th><th scope="col" class="hide-m">Lote</th><th scope="col" class="num">Quantidade</th><th scope="col" class="hide-m">Referência / motivo</th><th scope="col" class="hide-m">Quem</th></tr></thead>
       <tbody>
         <tr th:each="m : ${rows}">
           <td th:text="${@fmt.dateTime(m.at())}">data</td>
@@ -75,7 +76,7 @@
           <td class="hide-m muted" th:text="${m.reference() != null ? m.reference() : (m.reason() ?: '')}">ref</td>
           <td class="hide-m muted" th:text="${m.user()}">user</td>
         </tr>
-        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="8" class="empty">Nenhuma movimentação.</td></tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="8" class="empty"><strong>Nenhuma movimentação com esses filtros.</strong>Ajuste a busca ou <a th:href="@{/movimentacoes}">veja o livro completo</a>.</td></tr>
       </tbody></table></div></section>
   </main>
 </div>

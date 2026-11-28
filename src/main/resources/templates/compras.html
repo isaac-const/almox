@@ -4,7 +4,7 @@
 <body>
 <div class="shell">
   <aside th:replace="~{layout :: side('purchasing')}"></aside>
-  <main class="content">
+  <main class="content" id="conteudo">
     <div th:replace="~{layout :: flash}"></div>
     <div class="head"><div><h1>Compras</h1><p>Pedidos a fornecedores e recebimento de mercadoria</p></div>
       <form method="post" th:action="@{/compras/sugerir}" th:if="${canOperate}">
@@ -16,8 +16,9 @@
         <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label()}" th:selected="${s.name() == status}"></option>
       </select>
     </form>
-    <section class="card"><div class="tablewrap"><table>
-      <thead><tr><th>Pedido</th><th>Fornecedor</th><th>Situação</th><th class="num">Itens</th><th class="num hide-m">Total</th><th class="hide-m">Criado</th></tr></thead>
+    <section class="card"><div class="tablewrap"><table data-sortable>
+<caption class="sr">Pedidos de compra. Clique no título de uma coluna para ordenar.</caption>
+      <thead><tr><th scope="col">Pedido</th><th scope="col">Fornecedor</th><th scope="col">Situação</th><th scope="col" class="num">Itens</th><th scope="col" class="num hide-m">Total</th><th scope="col" class="hide-m">Criado</th></tr></thead>
       <tbody>
         <tr th:each="o : ${orders}">
           <td class="name"><a th:href="@{/compras/{id}(id=${o.id})}" class="mono" th:text="${o.number}">PC-0001</a></td>
@@ -27,7 +28,7 @@
           <td class="num hide-m" th:text="${@fmt.money(o.totalCents())}">R$ 0</td>
           <td class="hide-m muted" th:text="${@fmt.dateTime(o.createdAt)}">data</td>
         </tr>
-        <tr th:if="${#lists.isEmpty(orders)}"><td colspan="6" class="empty">Nenhum pedido ainda.</td></tr>
+        <tr th:if="${#lists.isEmpty(orders)}"><td colspan="6" class="empty"><strong>Nenhum pedido de compra ainda.</strong>Comece pelos <a th:href="@{/estoque(status='baixo')}">produtos abaixo do mínimo</a>.</td></tr>
       </tbody></table></div></section>
   </main>
 </div>

@@ -9,6 +9,7 @@
 </head>
 <body>
 <header class="topbar" th:fragment="side(active)">
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
   <a class="logo" th:href="@{/}" aria-label="Almox, início">
     <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="3" fill="#ffc400"/><path d="M14 24 32 14l18 10v20L32 54 14 44z" fill="#16181a"/><path d="M14 24l18 10 18-10M32 34v20" fill="none" stroke="#ffc400" stroke-width="3" stroke-linejoin="round"/></svg>
     <span>almox</span>
@@ -19,7 +20,7 @@
     <a th:href="@{/estoque}" th:classappend="${active == 'stock'} ? 'on'">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg><span class="lbl">Estoque</span></a>
     <a th:href="@{/movimentacoes}" th:classappend="${active == 'ledger'} ? 'on'">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3"/><path d="M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span class="lbl">Livro</span></a>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3"/><path d="M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span class="lbl">Movimentos</span></a>
     <a th:href="@{/reservas}" th:classappend="${active == 'reservations'} ? 'on'">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="lbl">Reservas</span></a>
     <a th:href="@{/compras}" th:classappend="${active == 'purchasing'} ? 'on'">

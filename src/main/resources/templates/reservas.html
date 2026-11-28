@@ -4,7 +4,7 @@
 <body>
 <div class="shell">
   <aside th:replace="~{layout :: side('reservations')}"></aside>
-  <main class="content">
+  <main class="content" id="conteudo">
     <div th:replace="~{layout :: flash}"></div>
     <div class="head"><div><h1>Reservas</h1><p>Estoque separado para pedidos. Quem não é cumprido a tempo volta sozinho para o saldo livre.</p></div></div>
 
@@ -26,8 +26,9 @@
         <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.name() == 'ACTIVE'} ? 'Ativas' : (${s.name() == 'FULFILLED'} ? 'Cumpridas' : (${s.name() == 'CANCELLED'} ? 'Canceladas' : 'Expiradas'))" th:selected="${s.name() == status}"></option>
       </select>
     </form>
-    <section class="card"><div class="tablewrap"><table>
-      <thead><tr><th>Pedido</th><th>Produto</th><th>Depósito</th><th class="num">Qtd.</th><th>Situação</th><th class="hide-m">Expira</th><th th:if="${canOperate}"></th></tr></thead>
+    <section class="card"><div class="tablewrap"><table data-sortable>
+<caption class="sr">Reservas de estoque. Clique no título de uma coluna para ordenar.</caption>
+      <thead><tr><th scope="col">Pedido</th><th scope="col">Produto</th><th scope="col">Depósito</th><th scope="col" class="num">Qtd.</th><th scope="col">Situação</th><th scope="col" class="hide-m">Expira</th><th scope="col" th:if="${canOperate}"></th></tr></thead>
       <tbody>
         <tr th:each="x : ${rows}">
           <td class="mono" th:text="${x.r().orderRef}">PED</td>
@@ -41,7 +42,7 @@
             <form method="post" th:action="@{/reservas/{id}/cumprir(id=${x.r().id})}"><button class="btn sm primary" type="submit">Cumprir</button></form>
             <form method="post" th:action="@{/reservas/{id}/cancelar(id=${x.r().id})}"><button class="btn sm" type="submit" data-confirm="Cancelar a reserva e liberar o estoque?">Cancelar</button></form></div></td>
         </tr>
-        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="7" class="empty">Nenhuma reserva.</td></tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="7" class="empty"><strong>Nenhuma reserva nesta visão.</strong>Elas aparecem aqui quando um pedido separa estoque.</td></tr>
       </tbody></table></div></section>
   </main>
 </div>

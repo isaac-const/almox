@@ -4,7 +4,7 @@
 <body>
 <div class="shell">
   <aside th:replace="~{layout :: side('stock')}"></aside>
-  <main class="content">
+  <main class="content" id="conteudo">
     <div th:replace="~{layout :: flash}"></div>
     <div class="head"><div><h1>Estoque</h1><p>Posição atual por produto</p></div></div>
     <form class="filters" method="get" th:action="@{/estoque}">
@@ -26,8 +26,9 @@
     </form>
     <section class="card" th:fragment="tabela">
       <div class="tablewrap">
-        <table>
-          <thead><tr><th>Produto</th><th class="hide-m">Categoria</th><th class="num">Disponível</th><th class="num hide-m">Reservado</th><th class="num hide-m">Em estoque</th><th class="hide-m">Validade</th><th>Situação</th><th class="num hide-m">Valor</th></tr></thead>
+        <table data-sortable>
+<caption class="sr">Posição de estoque por produto. Clique no título de uma coluna para ordenar.</caption>
+          <thead><tr><th scope="col">Produto</th><th scope="col" class="hide-m">Categoria</th><th scope="col" class="num">Disponível</th><th scope="col" class="num hide-m">Reservado</th><th scope="col" class="num hide-m">Em estoque</th><th scope="col" class="hide-m">Validade</th><th scope="col">Situação</th><th scope="col" class="num hide-m">Valor</th></tr></thead>
           <tbody>
             <tr th:each="r : ${rows}">
               <td class="name"><a th:href="@{/estoque/{id}(id=${r.productId()})}" th:text="${r.name()}">Produto</a><span class="sub mono" th:text="${r.sku()}">SKU</span></td>
@@ -42,7 +43,7 @@
                 th:text="${r.status().name() == 'OK'} ? 'Em dia' : (${r.status().name() == 'LOW'} ? 'Baixo' : 'Zerado')">Em dia</span></td>
               <td class="num hide-m" th:text="${@fmt.money(r.valueCents())}">R$ 0</td>
             </tr>
-            <tr th:if="${#lists.isEmpty(rows)}"><td colspan="8" class="empty">Nenhum produto com esses filtros.</td></tr>
+            <tr th:if="${#lists.isEmpty(rows)}"><td colspan="8" class="empty"><strong>Nenhum produto com esses filtros.</strong>Tente outro termo ou <a th:href="@{/estoque}">limpe os filtros</a>.</td></tr>
           </tbody>
           <tfoot th:if="${!#lists.isEmpty(rows)}"><tr><td colspan="7" class="right muted" style="padding:10px 14px"><b th:text="${#lists.size(rows)} + ' produtos'">0</b> · valor total</td><td class="num hide-m"><b th:text="${@fmt.money(totalValue)}">R$ 0</b></td></tr></tfoot>
         </table>
